@@ -11,7 +11,6 @@ import org.gradle.api.logging.configuration.ShowStacktrace
 import org.gradle.api.logging.configuration.WarningMode
 import org.jetbrains.kotlin.gradle.internal.isInIdeaEnvironment
 import org.jetbrains.kotlin.gradle.internal.isInIdeaSync
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.ERROR
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.STRONG_WARNING
@@ -21,24 +20,35 @@ import org.jetbrains.kotlin.konan.target.HostManager
 import java.io.Serializable
 
 internal class ToolingDiagnosticRenderingOptionsParameters(
-    val propertiesProvider: PropertiesProvider,
     val isInIdeaSync: Boolean,
     val isInIdeaEnvironment: Boolean,
     val showStacktrace: ShowStacktrace,
     val warningMode: WarningMode,
     val consoleOutput: ConsoleOutput,
     val isAttachedToTerminal: Boolean,
+    val internalDiagnosticsShowStacktrace: Boolean?,
+    val internalDiagnosticsUseParsableFormat: Boolean,
+    val suppressedGradlePluginWarnings: List<String>,
+    val suppressedGradlePluginErrors: List<String>,
+    val internalDiagnosticsIgnoreWarningMode: Boolean?,
+    val displayDiagnosticsInIdeBuildLog: Boolean,
 ) {
     companion object {
         fun fromProject(project: Project): ToolingDiagnosticRenderingOptionsParameters {
+            val propertiesProvider = project.kotlinPropertiesProvider
             return ToolingDiagnosticRenderingOptionsParameters(
-                propertiesProvider = project.kotlinPropertiesProvider,
                 isInIdeaSync = project.isInIdeaSync.get(),
                 isInIdeaEnvironment = project.isInIdeaEnvironment.get(),
                 showStacktrace = project.gradle.startParameter.showStacktrace,
                 warningMode = project.gradle.startParameter.warningMode,
                 consoleOutput = project.gradle.startParameter.consoleOutput,
                 isAttachedToTerminal = project.isAttachedToTerminal.get(),
+                internalDiagnosticsShowStacktrace = propertiesProvider.internalDiagnosticsShowStacktrace,
+                internalDiagnosticsUseParsableFormat = propertiesProvider.internalDiagnosticsUseParsableFormat,
+                suppressedGradlePluginWarnings = propertiesProvider.suppressedGradlePluginWarnings,
+                suppressedGradlePluginErrors = propertiesProvider.suppressedGradlePluginErrors,
+                internalDiagnosticsIgnoreWarningMode = propertiesProvider.internalDiagnosticsIgnoreWarningMode,
+                displayDiagnosticsInIdeBuildLog = propertiesProvider.displayDiagnosticsInIdeBuildLog,
             )
         }
     }
@@ -57,30 +67,28 @@ internal class ToolingDiagnosticRenderingOptions(
 ) : Serializable {
     companion object {
         fun create(params: ToolingDiagnosticRenderingOptionsParameters): ToolingDiagnosticRenderingOptions {
-            return with(params.propertiesProvider) {
-                val showStacktrace = when {
-                    // if the internal property is specified, it takes the highest priority
-                    internalDiagnosticsShowStacktrace != null -> internalDiagnosticsShowStacktrace!!
+            val showStacktrace = when {
+                // if the internal property is specified, it takes the highest priority
+                params.internalDiagnosticsShowStacktrace != null -> params.internalDiagnosticsShowStacktrace
 
-                    // IDEA launches sync with `--stacktrace` option, but we don't want to
-                    // spam stacktraces in build toolwindow
-                    params.isInIdeaSync -> false
+                // IDEA launches sync with `--stacktrace` option, but we don't want to
+                // spam stacktraces in build toolwindow
+                params.isInIdeaSync -> false
 
-                    else -> params.showStacktrace > ShowStacktrace.INTERNAL_EXCEPTIONS
-                }
-
-                ToolingDiagnosticRenderingOptions(
-                    useParsableFormat = internalDiagnosticsUseParsableFormat,
-                    suppressedWarningIds = suppressedGradlePluginWarnings,
-                    suppressedErrorIds = suppressedGradlePluginErrors,
-                    showStacktrace = showStacktrace,
-                    showSeverityEmoji = !params.isInIdeaEnvironment && !HostManager.hostIsMingw,
-                    coloredOutput = showColoredDiagnostics(params.consoleOutput, params.isAttachedToTerminal),
-                    ignoreWarningMode = internalDiagnosticsIgnoreWarningMode == true,
-                    warningMode = params.warningMode,
-                    displayDiagnosticsInIdeBuildLog = displayDiagnosticsInIdeBuildLog && params.isInIdeaEnvironment,
-                )
+                else -> params.showStacktrace > ShowStacktrace.INTERNAL_EXCEPTIONS
             }
+
+            return ToolingDiagnosticRenderingOptions(
+                useParsableFormat = params.internalDiagnosticsUseParsableFormat,
+                suppressedWarningIds = params.suppressedGradlePluginWarnings,
+                suppressedErrorIds = params.suppressedGradlePluginErrors,
+                showStacktrace = showStacktrace,
+                showSeverityEmoji = !params.isInIdeaEnvironment && !HostManager.hostIsMingw,
+                coloredOutput = showColoredDiagnostics(params.consoleOutput, params.isAttachedToTerminal),
+                ignoreWarningMode = params.internalDiagnosticsIgnoreWarningMode == true,
+                warningMode = params.warningMode,
+                displayDiagnosticsInIdeBuildLog = params.displayDiagnosticsInIdeBuildLog && params.isInIdeaEnvironment,
+            )
         }
 
         fun forProject(project: Project): ToolingDiagnosticRenderingOptions {
