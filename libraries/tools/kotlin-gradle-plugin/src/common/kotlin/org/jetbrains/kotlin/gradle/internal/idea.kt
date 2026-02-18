@@ -31,7 +31,7 @@ internal fun ProviderFactory.isInIdeaSync(): Provider<Boolean> =
 internal fun ProviderFactory.isInIdeaEnvironment(): Provider<Boolean> =
     of(IsInIdeaEnvironmentValueSource::class.java) {}.map { it.value }
 
-internal abstract class IsInIdeaSyncValueSource : ValueSource<Boolean, ValueSourceParameters.None> {
+private abstract class IsInIdeaSyncValueSource : ValueSource<Boolean, ValueSourceParameters.None> {
     override fun obtain(): Boolean {
         // "idea.sync.active" was introduced in 2019.1
         if (System.getProperty("idea.sync.active")?.toBoolean() == true) return true
@@ -48,6 +48,6 @@ internal abstract class IsInIdeaSyncValueSource : ValueSource<Boolean, ValueSour
     }
 }
 
-internal abstract class IsInIdeaEnvironmentValueSource : ConfigurationCacheOpaqueValueSource<Boolean>("isInIdeaEnvironment") {
+private abstract class IsInIdeaEnvironmentValueSource : ConfigurationCacheOpaqueValueSource<Boolean>("isInIdeaEnvironment") {
     override fun obtainValue(): Boolean = System.getProperty("idea.version") != null
 }

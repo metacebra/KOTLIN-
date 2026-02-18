@@ -38,7 +38,7 @@ internal class ToolingDiagnosticRenderingOptionsParameters(
     val displayDiagnosticsInIdeBuildLog: Boolean,
 ) {
     companion object {
-        fun invoke(
+        fun create(
             providerFactory: ProviderFactory,
             startParameter: StartParameter,
             propertiesProvider: PropertiesProvider,
@@ -59,7 +59,7 @@ internal class ToolingDiagnosticRenderingOptionsParameters(
             )
 
         fun fromProject(project: Project): ToolingDiagnosticRenderingOptionsParameters =
-            invoke(project.providers, project.gradle.startParameter, project.kotlinPropertiesProvider)
+            create(project.providers, project.gradle.startParameter, project.kotlinPropertiesProvider)
     }
 }
 
