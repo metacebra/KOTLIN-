@@ -42,7 +42,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     private val rawDiagnosticsFromProject: MutableMap<GradleProjectPath, MutableList<ToolingDiagnostic>> = ConcurrentHashMap()
     private val reportedIds: MutableSet<ToolingDiagnosticId> = Collections.newSetFromMap(ConcurrentHashMap())
 
-    fun getDiagnosticsForProject(projectPath: String): Collection<ToolingDiagnostic> {
+    fun getDiagnosticsForProject(projectPath: GradleProjectPath): Collection<ToolingDiagnostic> {
         return rawDiagnosticsFromProject[projectPath] ?: return emptyList()
     }
 
@@ -51,7 +51,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     }
 
     fun report(
-        projectPath: String,
+        projectPath: GradleProjectPath,
         renderingOptions: ToolingDiagnosticRenderingOptions,
         diagnostic: ToolingDiagnostic,
         reportOnce: Boolean = false,
@@ -92,7 +92,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         isTransparent = true
     }
 
-    private fun handleDiagnostic(projectPath: String, options: ToolingDiagnosticRenderingOptions, diagnostic: ToolingDiagnostic) {
+    private fun handleDiagnostic(projectPath: GradleProjectPath, options: ToolingDiagnosticRenderingOptions, diagnostic: ToolingDiagnostic) {
         if (diagnostic.isSuppressed(options)) return
 
         rawDiagnosticsFromProject.compute(projectPath) { _, previousListIfAny ->
@@ -123,7 +123,7 @@ internal fun Project.reportDiagnostic(diagnostic: ToolingDiagnostic) {
 }
 
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
-    projectPath: String,
+    projectPath: GradleProjectPath,
     renderingOptions: ToolingDiagnosticRenderingOptions,
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
@@ -140,7 +140,7 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
 }
 
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
-    projectPath: String,
+    projectPath: GradleProjectPath,
     renderingOptions: ToolingDiagnosticRenderingOptions,
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
