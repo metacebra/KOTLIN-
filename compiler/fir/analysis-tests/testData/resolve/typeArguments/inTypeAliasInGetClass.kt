@@ -1,5 +1,6 @@
 // ISSUE: KT-84380
 // RUN_PIPELINE_TILL: FRONTEND
+// LATEST_LV_DIFFERENCE
 
 class C
 object O
@@ -14,12 +15,12 @@ fun test() {
     TO::class
     TG::class
 
-    TC<Int>::class
-    TO<Int>::class
+    TC<!WRONG_NUMBER_OF_TYPE_ARGUMENTS_IN_GET_CLASS_WARNING!><Int><!>::class
+    <!CLASS_LITERAL_LHS_NOT_A_CLASS_WARNING!>TO<Int>::class<!>
     <!CLASS_LITERAL_LHS_NOT_A_CLASS!>TG<Int>::class<!>
 
-    TC<Int, Int>::class
-    TO<Int, Int>::class
+    TC<!WRONG_NUMBER_OF_TYPE_ARGUMENTS_IN_GET_CLASS_WARNING!><Int, Int><!>::class
+    TO<!WRONG_NUMBER_OF_TYPE_ARGUMENTS_IN_GET_CLASS_WARNING!><Int, Int><!>::class
     TG<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int, Int><!>::class
 }
 

@@ -1,0 +1,24 @@
+// ISSUE: KT-84380
+// RUN_PIPELINE_TILL: FRONTEND
+// LATEST_LV_DIFFERENCE
+
+typealias G<K> = Array<K>
+typealias R = Array<String>
+
+fun testJVM() {
+    val p1 = G::class
+    val p2 = R::class
+
+    val p3 = G<Int>::class
+    val p4 = R<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>::class
+
+    val p5 = G<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int, Int><!>::class
+    val p6 = R<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int, Int><!>::class
+
+    Array<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int, Int><!>::class
+    Array<Int>::class
+    Array::class
+}
+
+/* GENERATED_FIR_TAGS: classReference, functionDeclaration, localProperty, nullableType, propertyDeclaration,
+starProjection, typeAliasDeclaration, typeAliasDeclarationWithTypeParameter, typeParameter */
