@@ -5,12 +5,16 @@
 
 package org.jetbrains.kotlin.gradle.plugin.diagnostics
 
+import org.gradle.StartParameter
 import org.gradle.api.Project
 import org.gradle.api.logging.configuration.ConsoleOutput
 import org.gradle.api.logging.configuration.ShowStacktrace
 import org.gradle.api.logging.configuration.WarningMode
+import org.gradle.api.provider.Provider
+import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.gradle.internal.isInIdeaEnvironment
 import org.jetbrains.kotlin.gradle.internal.isInIdeaSync
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.ERROR
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.STRONG_WARNING
@@ -34,15 +38,18 @@ internal class ToolingDiagnosticRenderingOptionsParameters(
     val displayDiagnosticsInIdeBuildLog: Boolean,
 ) {
     companion object {
-        fun fromProject(project: Project): ToolingDiagnosticRenderingOptionsParameters {
-            val propertiesProvider = project.kotlinPropertiesProvider
-            return ToolingDiagnosticRenderingOptionsParameters(
-                isInIdeaSync = project.isInIdeaSync.get(),
-                isInIdeaEnvironment = project.isInIdeaEnvironment.get(),
-                showStacktrace = project.gradle.startParameter.showStacktrace,
-                warningMode = project.gradle.startParameter.warningMode,
-                consoleOutput = project.gradle.startParameter.consoleOutput,
-                isAttachedToTerminal = project.isAttachedToTerminal.get(),
+        fun invoke(
+            providerFactory: ProviderFactory,
+            startParameter: StartParameter,
+            propertiesProvider: PropertiesProvider,
+        ): ToolingDiagnosticRenderingOptionsParameters =
+            ToolingDiagnosticRenderingOptionsParameters(
+                isInIdeaSync = providerFactory.isInIdeaSync().get(),
+                isInIdeaEnvironment = providerFactory.isInIdeaEnvironment().get(),
+                showStacktrace = startParameter.showStacktrace,
+                warningMode = startParameter.warningMode,
+                consoleOutput = startParameter.consoleOutput,
+                isAttachedToTerminal = providerFactory.isAttachedToTerminal().get(),
                 internalDiagnosticsShowStacktrace = propertiesProvider.internalDiagnosticsShowStacktrace,
                 internalDiagnosticsUseParsableFormat = propertiesProvider.internalDiagnosticsUseParsableFormat,
                 suppressedGradlePluginWarnings = propertiesProvider.suppressedGradlePluginWarnings,
@@ -50,7 +57,9 @@ internal class ToolingDiagnosticRenderingOptionsParameters(
                 internalDiagnosticsIgnoreWarningMode = propertiesProvider.internalDiagnosticsIgnoreWarningMode,
                 displayDiagnosticsInIdeBuildLog = propertiesProvider.displayDiagnosticsInIdeBuildLog,
             )
-        }
+
+        fun fromProject(project: Project): ToolingDiagnosticRenderingOptionsParameters =
+            invoke(project.providers, project.gradle.startParameter, project.kotlinPropertiesProvider)
     }
 }
 
@@ -130,7 +139,10 @@ private fun showColoredDiagnostics(consoleOutput: ConsoleOutput, isAttachedToTer
 }
 
 internal val Project.isAttachedToTerminal
-    get() = providers.of(IsAttachedToTerminalValueSource::class.java) {}.map { it.value }
+    get() = providers.isAttachedToTerminal()
+
+internal fun ProviderFactory.isAttachedToTerminal(): Provider<Boolean> =
+    of(IsAttachedToTerminalValueSource::class.java) {}.map { it.value }
 
 /**
  * Configuration cache value source that determines if the application is running in an
