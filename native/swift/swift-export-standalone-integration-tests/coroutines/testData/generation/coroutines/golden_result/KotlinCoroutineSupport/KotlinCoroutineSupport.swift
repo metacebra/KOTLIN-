@@ -47,22 +47,66 @@ extension _KotlinFlow {
     }
 }
 
-/// A typed wrapper around kotlinx.coroutines.flow.Flow
-/// that preserves the element type as a Swift generic parameter.
-public struct _KotlinTypedFlow<Element>: AsyncSequence {
-    internal let _flow: any _KotlinFlow
+public protocol _KotlinTypedFlow<Element>: AsyncSequence where AsyncIterator == _KotlinTypedFlowIterator<Element> {
+    var _flow: any _KotlinFlow { get }
+}
+
+extension _KotlinTypedFlow {
+    public var wrapped: any _KotlinFlow { _flow }
+
+    public func makeAsyncIterator() -> _KotlinTypedFlowIterator<Element> {
+        _KotlinTypedFlowIterator(_flow.makeAsyncIterator())
+    }
+}
+
+public struct _KotlinTypedFlowImpl<Element>: _KotlinTypedFlow {
+    public let _flow: any _KotlinFlow
 
     public init(_ flow: any _KotlinFlow) {
         self._flow = flow
     }
+}
 
-    /// Returns the underlying type-erased flow.
-    public var wrapped: any _KotlinFlow {
-        _flow
+public protocol _KotlinStateFlow: _KotlinFlow {
+    var value: (any KotlinRuntimeSupport._KotlinBridgeable)? { get }
+}
+
+public protocol _KotlinTypedStateFlow<Element>: _KotlinTypedFlow { }
+
+extension _KotlinTypedStateFlow {
+    public var wrapped: any _KotlinStateFlow { _flow as! (any _KotlinStateFlow) }
+
+    public var value: Element { wrapped.value as! Element }
+}
+
+public struct _KotlinTypedStateFlowImpl<Element>: _KotlinTypedStateFlow {
+    public let _flow: any _KotlinFlow
+
+    public init(_ flow: any _KotlinStateFlow) {
+        self._flow = flow
     }
+}
 
-    public func makeAsyncIterator() -> _KotlinTypedFlowIterator<Element> {
-        _KotlinTypedFlowIterator(_flow.makeAsyncIterator())
+public protocol _KotlinMutableStateFlow: _KotlinStateFlow {
+    var value: (any KotlinRuntimeSupport._KotlinBridgeable)? { get set }
+}
+
+public protocol _KotlinTypedMutableStateFlow<Element>: _KotlinTypedStateFlow { }
+
+extension _KotlinTypedMutableStateFlow {
+    public var wrapped: any _KotlinMutableStateFlow { _flow as! (any _KotlinMutableStateFlow) }
+
+    public var value: Element {
+        get { wrapped.value as! Element }
+        set { wrapped.value = newValue as! (any KotlinRuntimeSupport._KotlinBridgeable)? }
+    }
+}
+
+public struct _KotlinTypedMutableStateFlowImpl<Element>: _KotlinTypedMutableStateFlow {
+    public let _flow: any _KotlinFlow
+
+    public init(_ flow: any _KotlinMutableStateFlow) {
+        self._flow = flow
     }
 }
 

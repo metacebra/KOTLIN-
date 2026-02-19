@@ -20,24 +20,24 @@ public final class Foo: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options)
     }
 }
-public var flowFoo: KotlinCoroutineSupport._KotlinTypedFlow<main.Foo> {
+public var flowFoo: any KotlinCoroutineSupport._KotlinTypedFlow<main.Foo> {
     get {
-        return KotlinCoroutineSupport._KotlinTypedFlow<main.Foo>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___flowFoo_get()) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)
+        return KotlinCoroutineSupport._KotlinTypedFlowImpl<main.Foo>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___flowFoo_get()) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)
     }
 }
 public func closure_returning_flow(
-    i: @escaping (KotlinCoroutineSupport._KotlinTypedFlow<main.Foo>) -> Swift.Void
+    i: @escaping (any KotlinCoroutineSupport._KotlinTypedFlow<main.Foo>) -> Swift.Void
 ) -> Swift.Void {
-    return __root___closure_returning_flow__TypesOfArguments__U28KotlinCoroutineSupport__KotlinTypedFlow_main_Foo_U29202D_U20Swift_Void__({
+    return __root___closure_returning_flow__TypesOfArguments__U28anyU20KotlinCoroutineSupport__KotlinTypedFlow_main_Foo_U29202D_U20Swift_Void__({
         let originalBlock = i
-        return { arg0 in return originalBlock(KotlinCoroutineSupport._KotlinTypedFlow<main.Foo>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: arg0) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)) }
+        return { arg0 in return originalBlock(KotlinCoroutineSupport._KotlinTypedFlowImpl<main.Foo>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: arg0) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)) }
     }())
 }
-public func demo() -> KotlinCoroutineSupport._KotlinTypedFlow<main.Foo> {
-    return KotlinCoroutineSupport._KotlinTypedFlow<main.Foo>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___demo()) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)
+public func demo() -> any KotlinCoroutineSupport._KotlinTypedFlow<main.Foo> {
+    return KotlinCoroutineSupport._KotlinTypedFlowImpl<main.Foo>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___demo()) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)
 }
-public func produce_flow() -> KotlinCoroutineSupport._KotlinTypedFlow<Swift.Int32> {
-    return KotlinCoroutineSupport._KotlinTypedFlow<Swift.Int32>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___produce_flow()) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)
+public func produce_flow() -> any KotlinCoroutineSupport._KotlinTypedFlow<Swift.Int32> {
+    return KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Int32>(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___produce_flow()) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow)
 }
 public func produce_function() -> (Swift.Int32) async throws -> Swift.Int32 {
     return {
