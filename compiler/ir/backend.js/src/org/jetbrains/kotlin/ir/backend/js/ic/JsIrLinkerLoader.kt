@@ -222,7 +222,8 @@ internal class JsIrLinkerLoader(
             val modifiedStrategy = when {
                 loadAllIr -> DeserializationStrategy.ALL
                 module == mainLibrary -> DeserializationStrategy.ALL
-                else -> if (loadBodiesOnlyForMainModule) DeserializationStrategy.WITH_INLINE_BODIES else DeserializationStrategy.EXPLICITLY_EXPORTED
+                loadBodiesOnlyForMainModule -> DeserializationStrategy.WITH_INLINE_BODIES
+                else -> DeserializationStrategy.EXPLICITLY_EXPORTED
             }
             val modified = modifiedFiles[libraryFile]?.keys?.mapTo(hashSetOf()) { it.path } ?: emptySet()
             libraryFile to linkerContext.linker.deserializeIrModuleHeader(descriptor, module, {
