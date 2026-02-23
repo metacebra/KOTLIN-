@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: BACKEND
 // LANGUAGE: -DontMakeExplicitNullableJavaTypeArgumentsFlexible
 
 // FILE: J.java
@@ -13,8 +13,8 @@ import J
 class SamWithLambda {
     fun test1(): J<String?> = J<String?> { x -> x }
     fun test2(): J<String?> = J<String?> { x -> null }
-    fun test3(): J<String?> = <!RETURN_TYPE_MISMATCH!>J<String> { x -> x }<!>
-    fun test3r(): J<String> = <!RETURN_TYPE_MISMATCH!>J<String?> { x -> x }<!>
+    fun test3(): J<String?> = J<String> { x -> x }
+    fun test3r(): J<String> = <!TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS!>J<String?> { x -> x }<!>
     fun test4(): J<String?> = J<String?> { x: String -> x }
     fun test5(): J<String?> = J<String?> { x -> "x" }
     fun test6(): J<String?> = J<String?> { x: String? -> "x" }
