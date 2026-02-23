@@ -24,6 +24,12 @@ abstract class AbstractSamMethodTest : AbstractAnalysisApiBasedTest() {
             copyAwareAnalyzeForTest(typeReference) { contextTypeReference ->
                 val classSymbol = contextTypeReference.type.symbol ?: error("Cannot resolve type reference to a class-like symbol")
                 val samMethod = classSymbol.samMethod
+                val samConstructor = classSymbol.samConstructor
+                val samMethodFromConstructor = samConstructor?.samMethod
+
+                testServices.assertions.assertEquals(samMethod, samMethodFromConstructor) {
+                    "SAM method from class and SAM method from constructor should match"
+                }
 
                 buildString {
                     appendLine("CLASS:")
