@@ -43,7 +43,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     private val reportedIds: MutableSet<ToolingDiagnosticId> = Collections.newSetFromMap(ConcurrentHashMap())
 
     fun getDiagnosticsForProject(projectPath: GradleProjectPath): Collection<ToolingDiagnostic> {
-        return rawDiagnosticsFromProject[projectPath] ?: return emptyList()
+        return rawDiagnosticsFromProject[projectPath] ?: emptyList()
     }
 
     fun getDiagnosticsForProject(project: Project): Collection<ToolingDiagnostic> {
@@ -81,7 +81,8 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     ) {
         if (reportedIds.add(key) || !reportOnce) {
             val options = from.diagnosticRenderingOptions.get()
-            problemsReporter.reportProblemDiagnostic(diagnostic, options)
+            val projectPath = from.projectPath.get()
+            handleDiagnostic(projectPath, options, diagnostic)
         }
     }
 
@@ -89,7 +90,11 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         isTransparent = true
     }
 
-    private fun handleDiagnostic(projectPath: GradleProjectPath, options: ToolingDiagnosticRenderingOptions, diagnostic: ToolingDiagnostic) {
+    private fun handleDiagnostic(
+        projectPath: GradleProjectPath,
+        options: ToolingDiagnosticRenderingOptions,
+        diagnostic: ToolingDiagnostic,
+    ) {
         if (diagnostic.isSuppressed(options)) return
 
         rawDiagnosticsFromProject.compute(projectPath) { _, previousListIfAny ->
