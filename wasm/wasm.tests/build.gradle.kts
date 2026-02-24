@@ -433,6 +433,10 @@ projectTests {
                 property.set("kotlin.wasm.test.node.dir")
                 buildDirectory.set(node.nodeProjectDir)
             }
+
+            classpath = sourceSets.getByName("test").runtimeClasspath
+            testClassesDirs = sourceSets.getByName("test").output.classesDirs
+
             body()
             dependsOn(npmInstall)
         }
