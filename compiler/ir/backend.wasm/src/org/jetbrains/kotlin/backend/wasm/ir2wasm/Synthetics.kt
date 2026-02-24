@@ -29,7 +29,7 @@ object Synthetics {
         val jsToKotlinStringAdapterBuiltIn = FuncSymbol("jsToKotlinStringAdapterBuiltInFunction".toSyntheticSignature())
         val unitGetInstanceBuiltIn = FuncSymbol("unitGetInstanceBuiltInFunction".toSyntheticSignature())
         val runRootSuitesBuiltIn = FuncSymbol("runRootSuitesBuiltInFunction".toSyntheticSignature())
-        val registerModuleDescriptorBuiltIn = FuncSymbol("registerModuleDescriptorBuiltInInFunction".toSyntheticSignature())
+        val registerModuleDescriptorBuiltIn = FuncSymbol("registerModuleDescriptorBuiltInFunction".toSyntheticSignature())
     }
 
     // GLOBALS
