@@ -9,6 +9,7 @@ import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.internal.tasks.testing.filter.DefaultTestFilter
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.dependencies
@@ -234,10 +235,20 @@ internal fun Project.createGeneralTestTask(
             systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")
             systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", n)
         }
-        val excludesFile = project.providers.gradleProperty("teamcity.build.parallelTests.excludesFile").orNull
-        if (excludesFile != null && File(excludesFile).exists()) {
-            systemProperty("teamcity.build.parallelTests.excludesFile", excludesFile)
+
+        val excludesFile: Provider<File> = project.providers.systemProperty("TEAMCITY_PARALLEL_TESTS_ARTIFACT_PATH")
+            .map { File(it) }
+            .filter { it.exists() }
+        inputs.file(excludesFile)
+            .withPathSensitivity(PathSensitivity.NONE)
+            .withPropertyName("teamcity.build.parallelTests.excludesFile")
+            .optional()
+        class GeneralTestArgumentProvider : CommandLineArgumentProvider {
+            override fun asArguments(): Iterable<String?> = listOfNotNull(
+                excludesFile.orNull?.let { "-Pteamcity.build.parallelTests.excludesFile=${it.path}" },
+            )
         }
+        jvmArgumentProviders.add(GeneralTestArgumentProvider())
 
         systemProperty("idea.ignore.disabled.plugins", "true")
 
@@ -245,8 +256,8 @@ internal fun Project.createGeneralTestTask(
         val projectName = project.name
         val teamcity = project.rootProject.findProperty("teamcity") as? Map<*, *>
         doFirst {
-            if (excludesFile != null && File(excludesFile).exists()) {
-                cleanupInvalidExcludePatternsForTCParallelTests(excludesFile) // Workaround for TW-92736
+            if (excludesFile.isPresent) {
+                cleanupInvalidExcludePatternsForTCParallelTests(excludesFile.get().path) // Workaround for TW-92736
             }
 
             val systemTempRoot =
