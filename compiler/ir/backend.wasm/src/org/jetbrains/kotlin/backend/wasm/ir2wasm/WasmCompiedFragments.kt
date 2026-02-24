@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.wasm.ir2wasm
 
-import org.jetbrains.kotlin.backend.wasm.ic.WasmIrProgramFragmentsMultimodule
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.WasmCompiledModuleFragment.JsCodeSnippet
 import org.jetbrains.kotlin.ir.backend.js.ic.IrICProgramFragment
 import org.jetbrains.kotlin.ir.util.IdSignature
@@ -95,9 +94,9 @@ inline fun <T> List<T>.collectDeclarationReferences(selector: (T) -> ModuleRefer
 
 fun WasmCompiledTypesFileFragment.makeProjection(onTypes: ModuleReferencedTypes): WasmCompiledTypesFileFragment =
     WasmCompiledTypesFileFragment().also { newFragment ->
-        definedGcTypes.filterTo(newFragment.definedGcTypes) { it.key in onTypes.gcTypes }.toMutableMap()
-        definedVTableGcTypes.filterTo(newFragment.definedVTableGcTypes) { it.key in onTypes.gcTypes }.toMutableMap()
-        definedFunctionTypes.filterTo(newFragment.definedFunctionTypes) { it.key in onTypes.functionTypes }.toMutableMap()
+        definedGcTypes.filterTo(newFragment.definedGcTypes) { it.key in onTypes.gcTypes }
+        definedVTableGcTypes.filterTo(newFragment.definedVTableGcTypes) { it.key in onTypes.gcTypes }
+        definedFunctionTypes.filterTo(newFragment.definedFunctionTypes) { it.key in onTypes.functionTypes }
     }
 
 fun WasmCompiledDeclarationsFileFragment.makeProjection(onDeclarations: ModuleReferencedDeclarations): WasmCompiledDeclarationsFileFragment =
