@@ -144,6 +144,9 @@ internal fun Project.reportDiagnosticOncePerBuild(diagnostic: ToolingDiagnostic,
 @RequiresOptIn("Usage of immediate diagnostic reporting is discouraged. Please use the regular diagnostics pipeline.")
 internal annotation class ImmediateDiagnosticReporting
 
+/**
+ * Renders [diagnostic] immediately using the provided logger and rendering options.
+ */
 @ImmediateDiagnosticReporting
 internal fun reportDiagnosticImmediately(
     logger: Logger,

@@ -55,6 +55,9 @@ internal interface BuildServiceUsingKotlinToolingDiagnostics<P : BuildServiceUsi
     }
 }
 
+/**
+ * Initializes diagnostics parameters without passing a [Project] reference.
+ */
 internal fun UsesKotlinToolingDiagnosticsParameters.setupKotlinToolingDiagnosticsParameters(
     collectorProvider: Provider<KotlinToolingDiagnosticsCollector>,
     context: ToolingDiagnosticsContext,
@@ -63,6 +66,9 @@ internal fun UsesKotlinToolingDiagnosticsParameters.setupKotlinToolingDiagnostic
     toolingDiagnosticsContext.set(context)
 }
 
+/**
+ * Initializes diagnostics parameters from [project].
+ */
 internal fun UsesKotlinToolingDiagnosticsParameters.setupKotlinToolingDiagnosticsParameters(project: Project) {
     setupKotlinToolingDiagnosticsParameters(
         project.kotlinToolingDiagnosticsCollectorProvider,

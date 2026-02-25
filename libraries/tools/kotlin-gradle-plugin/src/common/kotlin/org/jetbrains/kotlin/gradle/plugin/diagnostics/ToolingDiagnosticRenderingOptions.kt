@@ -23,6 +23,9 @@ import org.jetbrains.kotlin.gradle.utils.ConfigurationCacheOpaqueValueSource
 import org.jetbrains.kotlin.konan.target.HostManager
 import java.io.Serializable
 
+/**
+ * Raw values used to construct [ToolingDiagnosticRenderingOptions] without passing a [Project] reference.
+ */
 internal data class ToolingDiagnosticRenderingOptionsParameters(
     val isInIdeaSync: Boolean,
     val isInIdeaEnvironment: Boolean,
@@ -38,6 +41,9 @@ internal data class ToolingDiagnosticRenderingOptionsParameters(
     val displayDiagnosticsInIdeBuildLog: Boolean,
 ) {
     companion object {
+        /**
+         * Reads rendering-related values from Gradle services and Kotlin properties.
+         */
         fun create(
             providerFactory: ProviderFactory,
             startParameter: StartParameter,
@@ -58,6 +64,9 @@ internal data class ToolingDiagnosticRenderingOptionsParameters(
                 displayDiagnosticsInIdeBuildLog = propertiesProvider.displayDiagnosticsInIdeBuildLog,
             )
 
+        /**
+         * Builds parameters from [project].
+         */
         fun fromProject(project: Project): ToolingDiagnosticRenderingOptionsParameters =
             create(project.providers, project.gradle.startParameter, project.kotlinPropertiesProvider)
     }
@@ -138,11 +147,14 @@ private fun showColoredDiagnostics(consoleOutput: ConsoleOutput, isAttachedToTer
     }
 }
 
+/**
+ * Returns `true` when this project's Gradle invocation is attached to an interactive terminal.
+ */
 internal val Project.isAttachedToTerminal
     get() = providers.isAttachedToTerminal()
 
 /**
- * Returns [true] when current Gradle build is attached to a terminal.
+ * Returns `true` when current Gradle build is attached to a terminal.
  */
 internal fun ProviderFactory.isAttachedToTerminal(): Provider<Boolean> =
     of(IsAttachedToTerminalValueSource::class.java) {}.map { it.value }
