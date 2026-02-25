@@ -46,10 +46,6 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         return rawDiagnosticsFromProject[projectPath] ?: emptyList()
     }
 
-    fun getDiagnosticsForProject(project: Project): Collection<ToolingDiagnostic> {
-        return getDiagnosticsForProject(project.path)
-    }
-
     fun report(
         context: ToolingDiagnosticsContext,
         diagnostic: ToolingDiagnostic,
@@ -59,34 +55,6 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         if (reportedIds.add(key) || !reportOnce) {
             handleDiagnostic(context, diagnostic)
         }
-    }
-
-    fun report(
-        projectPath: GradleProjectPath,
-        renderingOptions: ToolingDiagnosticRenderingOptions,
-        diagnostic: ToolingDiagnostic,
-        reportOnce: Boolean = false,
-        key: ToolingDiagnosticId = diagnostic.id,
-    ) {
-        report(
-            ToolingDiagnosticsContext.create(
-                projectPath = projectPath,
-                projectName = projectPath,
-                renderingOptions = renderingOptions,
-            ),
-            diagnostic = diagnostic,
-            reportOnce = reportOnce,
-            key = key,
-        )
-    }
-
-    fun report(
-        project: Project,
-        diagnostic: ToolingDiagnostic,
-        reportOnce: Boolean = false,
-        key: ToolingDiagnosticId = diagnostic.id,
-    ) {
-        report(project.toolingDiagnosticsContext, diagnostic, reportOnce, key)
     }
 
     fun report(
@@ -152,54 +120,12 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
     report(context, diagnostic, reportOnce = true, ":#$key")
 }
 
-internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
-    projectPath: GradleProjectPath,
-    renderingOptions: ToolingDiagnosticRenderingOptions,
-    diagnostic: ToolingDiagnostic,
-    key: ToolingDiagnosticId = diagnostic.id,
-) {
-    reportOncePerGradleBuild(
-        ToolingDiagnosticsContext.create(projectPath, projectPath, renderingOptions),
-        diagnostic,
-        key,
-    )
-}
-
-internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
-    fromProject: Project,
-    diagnostic: ToolingDiagnostic,
-    key: ToolingDiagnosticId = diagnostic.id,
-) {
-    report(fromProject.toolingDiagnosticsContext, diagnostic, reportOnce = true, ":#$key")
-}
-
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
     context: ToolingDiagnosticsContext,
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
     report(context, diagnostic, reportOnce = true, "${context.projectPath}#$key")
-}
-
-internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
-    projectPath: GradleProjectPath,
-    renderingOptions: ToolingDiagnosticRenderingOptions,
-    diagnostic: ToolingDiagnostic,
-    key: ToolingDiagnosticId = diagnostic.id,
-) {
-    reportOncePerGradleProject(
-        ToolingDiagnosticsContext.create(projectPath, projectPath, renderingOptions),
-        diagnostic,
-        key,
-    )
-}
-
-internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
-    fromProject: Project,
-    diagnostic: ToolingDiagnostic,
-    key: ToolingDiagnosticId = diagnostic.id,
-) {
-    report(fromProject.toolingDiagnosticsContext, diagnostic, reportOnce = true, "${fromProject.path}#$key")
 }
 
 internal fun Project.reportDiagnosticOncePerProject(diagnostic: ToolingDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
