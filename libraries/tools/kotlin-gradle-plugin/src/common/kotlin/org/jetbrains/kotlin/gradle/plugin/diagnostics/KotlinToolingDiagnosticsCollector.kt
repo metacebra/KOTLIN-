@@ -82,7 +82,9 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         if (reportedIds.add(key) || !reportOnce) {
             val options = from.diagnosticRenderingOptions.get()
             val projectPath = from.projectPath.get()
-            handleDiagnostic(projectPath, options, diagnostic)
+            // Execution-phase reporters must render immediately: with configuration cache, Gradle can
+            // deserialize a fresh BuildService instance where transparent mode is not yet enabled.
+            handleDiagnostic(projectPath, options, diagnostic, forceRender = true)
         }
     }
 
@@ -94,6 +96,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         projectPath: GradleProjectPath,
         options: ToolingDiagnosticRenderingOptions,
         diagnostic: ToolingDiagnostic,
+        forceRender: Boolean = false,
     ) {
         if (diagnostic.isSuppressed(options)) return
 
@@ -101,7 +104,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
             previousListIfAny?.apply { add(diagnostic) } ?: mutableListOf(diagnostic)
         }
 
-        if (isTransparent) {
+        if (isTransparent || forceRender) {
             problemsReporter.reportProblemDiagnostic(diagnostic, options)
             return
         }
