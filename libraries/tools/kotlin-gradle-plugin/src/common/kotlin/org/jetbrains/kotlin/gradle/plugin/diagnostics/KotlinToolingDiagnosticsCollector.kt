@@ -96,6 +96,8 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         projectPath: GradleProjectPath,
         options: ToolingDiagnosticRenderingOptions,
         diagnostic: ToolingDiagnostic,
+        // Force immediate rendering for execution-phase reporters; configuration cache may
+        // deserialize a fresh BuildService instance before transparent mode is enabled.
         forceRender: Boolean = false,
     ) {
         if (diagnostic.isSuppressed(options)) return
