@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 private typealias ToolingDiagnosticId = String
-internal typealias GradleProjectPath = String
+private typealias GradleProjectPath = String
 
 internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     private val objects: ObjectFactory,
@@ -85,12 +85,17 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         val options = context.renderingOptions
         if (diagnostic.isSuppressed(options)) return
 
-        rawDiagnosticsFromProject.compute(projectPath) { _, previousListIfAny ->
-            previousListIfAny?.apply { add(diagnostic) } ?: mutableListOf(diagnostic)
+        if (!forceRender) {
+            rawDiagnosticsFromProject.compute(projectPath) { _, previousListIfAny ->
+                previousListIfAny?.apply { add(diagnostic) } ?: mutableListOf(diagnostic)
+            }
         }
 
         if (isTransparent || forceRender) {
             problemsReporter.reportProblemDiagnostic(diagnostic, options)
+            if (diagnostic.severity == ToolingDiagnostic.Severity.FATAL) {
+                throw diagnostic.createAnExceptionForFatalDiagnostic(options)
+            }
             return
         }
 

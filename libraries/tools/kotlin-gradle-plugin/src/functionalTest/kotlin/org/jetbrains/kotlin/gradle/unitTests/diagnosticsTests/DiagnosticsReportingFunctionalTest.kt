@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.*
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.ERROR
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.FATAL
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.Severity.WARNING
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic.ID
 import org.jetbrains.kotlin.gradle.plugin.extraProperties
@@ -21,6 +22,8 @@ import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.checkDiagnostics
 import org.jetbrains.kotlin.gradle.util.set
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class DiagnosticsReportingFunctionalTest {
 
@@ -162,6 +165,43 @@ class DiagnosticsReportingFunctionalTest {
     }
 
     @Test
+    fun testExecutionPhaseReportingIsNotCollectedForDeferredRendering() {
+        val project = buildProject()
+
+        project.applyKotlinJvmPlugin()
+        val parameters = project.createExecutionPhaseDiagnosticsParameters()
+        val diagnostic = ToolingDiagnostic(
+            ID("EXECUTION_PHASE_DIAGNOSTIC", "Execution", DiagnosticGroup.KotlinDiagnosticGroup),
+            "Execution phase diagnostic",
+            WARNING,
+            listOf("Solution 1"),
+        )
+
+        project.kotlinToolingDiagnosticsCollector.report(parameters, diagnostic)
+
+        val collectedDiagnostics = project.kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(project.path)
+        assertTrue(collectedDiagnostics.none { it.id == diagnostic.id })
+    }
+
+    @Test
+    fun testExecutionPhaseFatalDiagnosticThrows() {
+        val project = buildProject()
+
+        project.applyKotlinJvmPlugin()
+        val parameters = project.createExecutionPhaseDiagnosticsParameters()
+        val diagnostic = ToolingDiagnostic(
+            ID("EXECUTION_PHASE_FATAL_DIAGNOSTIC", "Execution fatal", DiagnosticGroup.KotlinDiagnosticGroup),
+            "Execution phase fatal diagnostic",
+            FATAL,
+            emptyList(),
+        )
+
+        assertFailsWith<Throwable> {
+            project.kotlinToolingDiagnosticsCollector.report(parameters, diagnostic)
+        }
+    }
+
+    @Test
     fun testSuppressedWarnings() {
         buildProject().run {
             extraProperties.set(PropertiesProvider.PropertyNames.KOTLIN_SUPPRESS_GRADLE_PLUGIN_WARNINGS, "TEST_DIAGNOSTIC")
@@ -248,6 +288,16 @@ private fun buildProjectWithMockedCheckers(
     return project
 }
 
+
+private fun Project.createExecutionPhaseDiagnosticsParameters(): UsesKotlinToolingDiagnosticsParameters {
+    return object : UsesKotlinToolingDiagnosticsParameters {
+        override val toolingDiagnosticsCollector = objects.property(KotlinToolingDiagnosticsCollector::class.java)
+            .value(kotlinToolingDiagnosticsCollectorProvider)
+
+        override val toolingDiagnosticsContext = objects.property(ToolingDiagnosticsContext::class.java)
+            .value(this@createExecutionPhaseDiagnosticsParameters.toolingDiagnosticsContext)
+    }
+}
 
 private fun Project.reportTestDiagnostic(severity: Severity = WARNING) {
     kotlinToolingDiagnosticsCollector.report(

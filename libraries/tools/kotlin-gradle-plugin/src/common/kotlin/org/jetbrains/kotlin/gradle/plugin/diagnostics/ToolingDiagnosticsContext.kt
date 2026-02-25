@@ -14,16 +14,8 @@ internal data class ToolingDiagnosticsContext(
     val renderingOptions: ToolingDiagnosticRenderingOptions,
 ) : Serializable {
     companion object {
-        fun create(
-            projectPath: String,
-            projectName: String,
-            renderingOptions: ToolingDiagnosticRenderingOptions,
-        ): ToolingDiagnosticsContext {
-            return ToolingDiagnosticsContext(projectPath, projectName, renderingOptions)
-        }
-
         fun fromProject(project: Project): ToolingDiagnosticsContext {
-            return create(
+            return ToolingDiagnosticsContext(
                 projectPath = project.path,
                 projectName = project.name,
                 renderingOptions = ToolingDiagnosticRenderingOptions.forProject(project),
