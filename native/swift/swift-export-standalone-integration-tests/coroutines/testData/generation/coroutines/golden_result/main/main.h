@@ -7,7 +7,7 @@ void * __root___Foo_init_allocate();
 
 void __root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * __kt);
 
-void __root___closure_returning_flow__TypesOfArguments__U28KotlinCoroutineSupport__KotlinTypedFlow_main_Foo_U29202D_U20Swift_Void__(void (^i)(void *));
+void __root___closure_returning_flow__TypesOfArguments__U28anyU20KotlinCoroutineSupport__KotlinTypedFlow_main_Foo_U29202D_U20Swift_Void__(void (^i)(void *));
 
 void * __root___demo();
 

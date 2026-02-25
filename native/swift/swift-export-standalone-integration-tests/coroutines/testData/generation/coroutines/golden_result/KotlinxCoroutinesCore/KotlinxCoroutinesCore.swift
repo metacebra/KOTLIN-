@@ -28,7 +28,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow {
 }
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, KotlinCoroutineSupport._KotlinFlow, _Concurrency.AsyncSequence where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.flow._Flow {
 }
-extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.flow._StateFlow {
+extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow, KotlinCoroutineSupport._KotlinStateFlow where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.flow._StateFlow {
 }
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.flow.SharedFlow where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.flow._SharedFlow {
 }
@@ -40,7 +40,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
             get
         }
     }
-    public protocol StateFlow: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.SharedFlow {
+    public protocol StateFlow: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.SharedFlow, KotlinCoroutineSupport._KotlinStateFlow {
         var value: (any KotlinRuntimeSupport._KotlinBridgeable)? {
             get
         }

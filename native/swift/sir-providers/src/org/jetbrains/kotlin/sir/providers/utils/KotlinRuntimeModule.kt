@@ -132,9 +132,51 @@ public object KotlinCoroutineSupportModule : SirModule() {
         visibility = SirVisibility.PUBLIC
     }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
 
-    public val kotlinTypedFlowStruct: SirStruct = buildStruct {
+    public val kotlinTypedFlow: SirProtocol = buildProtocol {
         origin = KotlinRuntimeElement()
         name = "_KotlinTypedFlow"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinTypedFlowImpl: SirStruct = buildStruct {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinTypedFlowImpl"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinStateFlow: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinStateFlow"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinTypedStateFlow: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinTypedStateFlow"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinTypedStateFlowImpl: SirStruct = buildStruct {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinTypedStateFlowImpl"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinMutableStateFlow: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinMutableStateFlow"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinTypedMutableStateFlow: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinTypedMutableStateFlow"
+        visibility = SirVisibility.PUBLIC
+    }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
+
+    public val kotlinTypedMutableStateFlowImpl: SirStruct = buildStruct {
+        origin = KotlinRuntimeElement()
+        name = "_KotlinTypedMutableStateFlowImpl"
         visibility = SirVisibility.PUBLIC
     }.initializeParentForSelfAndChildren(KotlinCoroutineSupportModule)
 
