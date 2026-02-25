@@ -155,8 +155,8 @@ class DiagnosticsReportingFunctionalTest {
             listOf("Solution 1", "Solution 2")
         )
 
-        project.kotlinToolingDiagnosticsCollector.report(project, diagnostic)
-        project.kotlinToolingDiagnosticsCollector.report(project, diagnostic, reportOnce = true)
+        project.kotlinToolingDiagnosticsCollector.report(project.toolingDiagnosticsContext, diagnostic)
+        project.kotlinToolingDiagnosticsCollector.report(project.toolingDiagnosticsContext, diagnostic, reportOnce = true)
 
         project.checkDiagnostics("testSequentialReportAndReportOnceInvocations")
     }
@@ -251,7 +251,7 @@ private fun buildProjectWithMockedCheckers(
 
 private fun Project.reportTestDiagnostic(severity: Severity = WARNING) {
     kotlinToolingDiagnosticsCollector.report(
-        project,
+        toolingDiagnosticsContext,
         ToolingDiagnostic(
             ID("TEST_DIAGNOSTIC", "Test", DiagnosticGroup.KotlinDiagnosticGroup),
             "This is a test diagnostic\n\nIt has multiple lines of text",
@@ -263,7 +263,7 @@ private fun Project.reportTestDiagnostic(severity: Severity = WARNING) {
 
 private fun Project.reportOnePerProjectTestDiagnostic(severity: Severity = WARNING) {
     kotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
-        project,
+        toolingDiagnosticsContext,
         ToolingDiagnostic(
             ID("TEST_DIAGNOSTIC_ONE_PER_PROJECT", "Test Diagnostic", DiagnosticGroup.KotlinDiagnosticGroup),
             "This is a test diagnostics that should be reported once per project\n\nIt has multiple lines of text",
@@ -275,7 +275,7 @@ private fun Project.reportOnePerProjectTestDiagnostic(severity: Severity = WARNI
 
 private fun Project.reportOnePerBuildTestDiagnostic(severity: Severity = WARNING) {
     kotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
-        project,
+        toolingDiagnosticsContext,
         ToolingDiagnostic(
             ID("TEST_DIAGNOSTIC_ONE_PER_BUILD", "Test Diagnostic", DiagnosticGroup.KotlinDiagnosticGroup),
             "This is a test diagnostics that should be reported once per build\n\nIt has multiple lines of text",

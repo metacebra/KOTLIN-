@@ -51,15 +51,33 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     }
 
     fun report(
+        context: ToolingDiagnosticsContext,
+        diagnostic: ToolingDiagnostic,
+        reportOnce: Boolean = false,
+        key: ToolingDiagnosticId = diagnostic.id,
+    ) {
+        if (reportedIds.add(key) || !reportOnce) {
+            handleDiagnostic(context, diagnostic)
+        }
+    }
+
+    fun report(
         projectPath: GradleProjectPath,
         renderingOptions: ToolingDiagnosticRenderingOptions,
         diagnostic: ToolingDiagnostic,
         reportOnce: Boolean = false,
         key: ToolingDiagnosticId = diagnostic.id,
     ) {
-        if (reportedIds.add(key) || !reportOnce) {
-            handleDiagnostic(projectPath, renderingOptions, diagnostic)
-        }
+        report(
+            ToolingDiagnosticsContext.create(
+                projectPath = projectPath,
+                projectName = projectPath,
+                renderingOptions = renderingOptions,
+            ),
+            diagnostic = diagnostic,
+            reportOnce = reportOnce,
+            key = key,
+        )
     }
 
     fun report(
@@ -68,9 +86,7 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         reportOnce: Boolean = false,
         key: ToolingDiagnosticId = diagnostic.id,
     ) {
-        if (reportedIds.add(key) || !reportOnce) {
-            handleDiagnostic(project.path, ToolingDiagnosticRenderingOptions.forProject(project), diagnostic)
-        }
+        report(project.toolingDiagnosticsContext, diagnostic, reportOnce, key)
     }
 
     fun report(
@@ -80,11 +96,9 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
         key: ToolingDiagnosticId = diagnostic.id,
     ) {
         if (reportedIds.add(key) || !reportOnce) {
-            val options = from.diagnosticRenderingOptions.get()
-            val projectPath = from.projectPath.get()
             // Execution-phase reporters must render immediately: with configuration cache, Gradle can
             // deserialize a fresh BuildService instance where transparent mode is not yet enabled.
-            handleDiagnostic(projectPath, options, diagnostic, forceRender = true)
+            handleDiagnostic(from.toolingDiagnosticsContext.get(), diagnostic, forceRender = true)
         }
     }
 
@@ -93,13 +107,14 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     }
 
     private fun handleDiagnostic(
-        projectPath: GradleProjectPath,
-        options: ToolingDiagnosticRenderingOptions,
+        context: ToolingDiagnosticsContext,
         diagnostic: ToolingDiagnostic,
         // Force immediate rendering for execution-phase reporters; configuration cache may
         // deserialize a fresh BuildService instance before transparent mode is enabled.
         forceRender: Boolean = false,
     ) {
+        val projectPath = context.projectPath
+        val options = context.renderingOptions
         if (diagnostic.isSuppressed(options)) return
 
         rawDiagnosticsFromProject.compute(projectPath) { _, previousListIfAny ->
@@ -126,7 +141,15 @@ internal val Project.kotlinToolingDiagnosticsCollector: KotlinToolingDiagnostics
     get() = kotlinToolingDiagnosticsCollectorProvider.get()
 
 internal fun Project.reportDiagnostic(diagnostic: ToolingDiagnostic) {
-    kotlinToolingDiagnosticsCollector.report(this, diagnostic)
+    kotlinToolingDiagnosticsCollector.report(toolingDiagnosticsContext, diagnostic)
+}
+
+internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
+    context: ToolingDiagnosticsContext,
+    diagnostic: ToolingDiagnostic,
+    key: ToolingDiagnosticId = diagnostic.id,
+) {
+    report(context, diagnostic, reportOnce = true, ":#$key")
 }
 
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
@@ -135,7 +158,11 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
-    report(projectPath, renderingOptions, diagnostic, reportOnce = true, ":#$key")
+    reportOncePerGradleBuild(
+        ToolingDiagnosticsContext.create(projectPath, projectPath, renderingOptions),
+        diagnostic,
+        key,
+    )
 }
 
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
@@ -143,7 +170,15 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
-    report(fromProject, diagnostic, reportOnce = true, ":#$key")
+    report(fromProject.toolingDiagnosticsContext, diagnostic, reportOnce = true, ":#$key")
+}
+
+internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
+    context: ToolingDiagnosticsContext,
+    diagnostic: ToolingDiagnostic,
+    key: ToolingDiagnosticId = diagnostic.id,
+) {
+    report(context, diagnostic, reportOnce = true, "${context.projectPath}#$key")
 }
 
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
@@ -152,7 +187,11 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
-    report(projectPath, renderingOptions, diagnostic, reportOnce = true, "${projectPath}#$key")
+    reportOncePerGradleProject(
+        ToolingDiagnosticsContext.create(projectPath, projectPath, renderingOptions),
+        diagnostic,
+        key,
+    )
 }
 
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
@@ -160,15 +199,15 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
     diagnostic: ToolingDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
-    report(fromProject, diagnostic, reportOnce = true, "${fromProject.path}#$key")
+    report(fromProject.toolingDiagnosticsContext, diagnostic, reportOnce = true, "${fromProject.path}#$key")
 }
 
 internal fun Project.reportDiagnosticOncePerProject(diagnostic: ToolingDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
-    kotlinToolingDiagnosticsCollector.reportOncePerGradleProject(this, diagnostic, key)
+    kotlinToolingDiagnosticsCollector.reportOncePerGradleProject(toolingDiagnosticsContext, diagnostic, key)
 }
 
 internal fun Project.reportDiagnosticOncePerBuild(diagnostic: ToolingDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
-    kotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(this, diagnostic, key)
+    kotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(toolingDiagnosticsContext, diagnostic, key)
 }
 
 @RequiresOptIn("Usage of immediate diagnostic reporting is discouraged. Please use the regular diagnostics pipeline.")
